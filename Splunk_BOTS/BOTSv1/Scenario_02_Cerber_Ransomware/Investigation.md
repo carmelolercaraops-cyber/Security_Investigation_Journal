@@ -47,7 +47,7 @@ I replace the hostname with the source IP address identified in the previous que
 I then perform a text search for `Cerber` and calculate the number of occurrences for each `alert.signature_id`.
 
 ```spl
-index=botsv1 src_ip="192.168.250.100" sourcetype=suricata Cerber
+index=botsv1 src_ip=#HOST_IP# sourcetype=suricata Cerber
 |stats count by alert.signature_id
 ```
 
@@ -72,7 +72,7 @@ I then switch the sourcetype to `stream:dns` to focus on DNS activity and reduce
 The search excludes reverse DNS queries, internal Waynecorp domains, and Microsoft-related domains.
 
 ```spl
-index=botsv1 src_ip="192.168.250.100" sourcetype=stream:dns query=* NOT query="*.in-addr.arpa" NOT query="*.waynecorpinc.local" NOT query="*.microsoft*"
+index=botsv1 src_ip="HOST_IP" sourcetype=stream:dns query=* NOT query="*.in-addr.arpa" NOT query="*.waynecorpinc.local" NOT query="*.microsoft*"
 | stats count by query
 ```
 
@@ -154,7 +154,7 @@ I inspect the events originating from the compromised workstation's source IP ad
 These ports are associated with Windows file-sharing activity.
 
 ```spl
-index=botsv1 src_ip=192.168.250.100 dest_port=445 OR dest_port=139
+index=botsv1 src_ip=#HOST_IP# dest_port=445 OR dest_port=139
 |stats count by src_ip dest_ip dest_port
 |sort by -count
 ```
@@ -185,7 +185,7 @@ By examining `AccessMask` and then the `Accesses` field, I can distinguish two d
 I begin with the following search to examine the distinct access types associated with each target file.
 
 ```spl
-index=botsv1 *.pdf* Source_Address="192.168.250.100"
+index=botsv1 *.pdf* Source_Address="HOST_IP"
 | stats dc(Accesses) as num_accesses values(Accesses) as quali_accesses by Relative_Target_Name
 ```
 
@@ -202,8 +202,6 @@ index=botsv1 *.pdf* Source_Address="192.168.250.100"
 |stats dc(Accesses) as num_accesses values(Accesses) as quali_accesses by Relative_Target_Name
 |stats count(Relative_Target_Name) as tot
 ```
-
-**Result:** 257 distinct PDF files.
 
 **Status:** Confirmed.
 
@@ -263,7 +261,7 @@ Knowing the malicious website visited by the affected workstation, I can investi
 I then display the `url` field to identify the downloaded resource.
 
 ```spl
-index=botsv1 solidaritedeproximite.org sourcetype=suricata src="192.168.250.100"
+index=botsv1 solidaritedeproximite.org sourcetype=suricata src="HOST_IP"
 |table url
 ```
 
