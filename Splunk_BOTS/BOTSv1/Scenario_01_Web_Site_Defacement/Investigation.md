@@ -98,7 +98,7 @@ At this point, I know that the relevant events took place on August 10. As a bes
 Three actors clearly stand out as having performed actions. The second external IP address appears to be the most suspicious, as it shows a spike a few minutes after the scanning activity. I decide to inspect its `http-method=post` events.
 
 ```spl
-index=botsv1 imreallynotbatman.com src_ip=SUSPICIOUS_IP http_method=POST
+index=botsv1 imreallynotbatman.com src_ip=#SUSPICIOUS_IP# http_method=POST
 ```
 
 By examining the events, I identify a brute force attack. This indicates that the defacement was carried out from inside the network, using the internal IP address, after the compromise.
@@ -108,13 +108,13 @@ I repeat the search, changing the `src_ip`.
 The results now contain 5,196 events, which is still too many. I remove the website's text search, since it no longer makes sense when investigating activity originating from inside the server. I also remove `http-method`, as the external injection logic no longer applies, and search by `sourcetype`.
 
 ```spl
-index=botsv1 src_ip= SUSPICIOUS_IP sourcetype="stream:http"
+index=botsv1 src_ip=#SUSPICIOUS_IP# sourcetype="stream:http"
 ```
 
 I have narrowed the dataset down to eight events. I make them easier to read with a table.
 
 ```spl
-index=botsv1 src_ip=192.168.250.70 sourcetype="stream:http"
+index=botsv1 src_ip=#SUSPICIOUS_IP# sourcetype="stream:http"
 |table _time uri site
 ```
 
